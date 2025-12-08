@@ -1,51 +1,471 @@
 @import "../styles/globals.css";
 
+/* ============================================
+   ARCADE BINGO - Light & Clean Theme
+   ============================================ */
+
 @layer base {
   :root {
+    /* Primary colors - vibrant but not overwhelming */
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --primary-dark: #4f46e5;
+
+    --accent-pink: #ec4899;
+    --accent-blue: #3b82f6;
+    --accent-green: #22c55e;
+    --accent-yellow: #eab308;
+    --accent-orange: #f97316;
+
+    /* Background colors */
+    --bg-main: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-surface: #f1f5f9;
+    --bg-hover: #e2e8f0;
+
+    /* Text */
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+
+    /* Borders */
+    --border: #e2e8f0;
+    --border-focus: #6366f1;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+
+    /* Fonts */
+    --font-display: 'Fredoka', sans-serif;
+    --font-body: 'Nunito', sans-serif;
+
     @apply font-sans;
   }
 
   body {
-    @apply grid place-items-center min-w-[320px] min-h-screen relative m-0 bg-background text-foreground;
+    @apply min-w-[320px] min-h-screen relative m-0;
+    background: var(--bg-main) url('./assets/mouse_bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+  }
+
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
 }
 
-/* cool Bun background animation 😎 */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.05;
-  background: url("./logo.svg");
-  background-size: 256px;
-  transform: rotate(-12deg) scale(1.35);
-  animation: slide 30s linear infinite;
-  pointer-events: none;
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+
+.font-display {
+  font-family: var(--font-display);
 }
 
-@keyframes slide {
-  from {
-    background-position: 0 0;
+.font-body {
+  font-family: var(--font-body);
+}
+
+/* Colored text utilities */
+.text-primary-color {
+  color: var(--primary);
+}
+
+.text-accent-pink {
+  color: var(--accent-pink);
+}
+
+.text-accent-blue {
+  color: var(--accent-blue);
+}
+
+.text-accent-green {
+  color: var(--accent-green);
+}
+
+.text-accent-yellow {
+  color: var(--accent-yellow);
+}
+
+/* ============================================
+   3D CARD FLIP ANIMATION
+   ============================================ */
+
+.flip-card {
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s ease;
+  transform-style: preserve-3d;
+}
+
+.flip-card.flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  text-align: center;
+  overflow: hidden;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
+/* ============================================
+   BINGO CELL STYLES
+   ============================================ */
+
+.bingo-cell {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: clamp(0.8rem, 1.4vw, 1rem);
+  font-weight: 500;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.bingo-cell:hover:not(.marked):not(.free-space) {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.bingo-cell.marked {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-color: var(--primary-dark);
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+
+.bingo-cell.free-space {
+  background: linear-gradient(135deg, var(--accent-green) 0%, #16a34a 100%);
+  border-color: #16a34a;
+  color: white;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+  font-weight: 700;
+}
+
+/* Winning cell highlight */
+.bingo-cell.winning {
+  animation: winning-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes winning-pulse {
+  0%, 100% {
+    box-shadow: var(--shadow-md), 0 0 0 0 rgba(99, 102, 241, 0.4);
   }
-  to {
-    background-position: 256px 224px;
+  50% {
+    box-shadow: var(--shadow-lg), 0 0 0 8px rgba(99, 102, 241, 0);
   }
 }
 
-@keyframes spin {
-  from {
-    transform: rotate(0);
+/* ============================================
+   BUTTON STYLES
+   ============================================ */
+
+.arcade-button {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.875rem 1.5rem;
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border: none;
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  color: white;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.arcade-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.arcade-button:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.arcade-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.arcade-button.secondary {
+  background: linear-gradient(180deg, var(--accent-blue) 0%, #2563eb 100%);
+}
+
+.arcade-button.danger {
+  background: linear-gradient(180deg, var(--accent-pink) 0%, #db2777 100%);
+}
+
+/* ============================================
+   PANEL STYLES
+   ============================================ */
+
+.arcade-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  padding: 1.5rem;
+}
+
+.arcade-panel-header {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 0.75rem;
+}
+
+/* ============================================
+   INPUT STYLES
+   ============================================ */
+
+.arcade-input {
+  background: var(--bg-surface);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  padding: 0.75rem 1rem;
+  transition: all 0.2s ease;
+}
+
+.arcade-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.arcade-input::placeholder {
+  color: var(--text-muted);
+}
+
+.arcade-textarea {
+  background: var(--bg-surface);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  padding: 0.75rem 1rem;
+  transition: all 0.2s ease;
+  resize: vertical;
+  min-height: 150px;
+  line-height: 1.5;
+}
+
+.arcade-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* ============================================
+   CHALLENGE MODAL ANIMATION
+   ============================================ */
+
+@keyframes modal-bounce-in {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
   }
-  to {
-    transform: rotate(360deg);
+  100% {
+    transform: scale(1);
+    opacity: 1;
   }
 }
 
-@media (prefers-reduced-motion) {
+.challenge-modal {
+  animation: modal-bounce-in 0.3s ease-out;
+}
+
+/* ============================================
+   CONFETTI ANIMATION
+   ============================================ */
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  position: absolute;
+  border-radius: 2px;
+}
+
+/* ============================================
+   BINGO WIN ANIMATION
+   ============================================ */
+
+@keyframes bingo-reveal {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.bingo-win-text {
+  animation: bingo-reveal 0.5s ease-out;
+}
+
+/* ============================================
+   SLIDER STYLES
+   ============================================ */
+
+.arcade-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  outline: none;
+}
+
+.arcade-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--primary);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.arcade-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--primary);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============================================
+   BINGO HEADER
+   ============================================ */
+
+.bingo-header {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.bingo-header-cell {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 700;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+/* ============================================
+   NEON TEXT (subtle version)
+   ============================================ */
+
+.neon-text {
+  color: var(--accent-pink);
+}
+
+.neon-text-blue {
+  color: var(--primary);
+}
+
+.neon-text-yellow {
+  color: var(--accent-yellow);
+}
+
+.neon-text-green {
+  color: var(--accent-green);
+}
+
+.neon-flicker {
+  /* No flicker in light theme - just solid color */
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 640px) {
+  .arcade-button {
+    font-size: 0.8rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .arcade-panel {
+    padding: 1rem;
+  }
+
+  .bingo-cell {
+    font-size: 0.7rem;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY - Reduced Motion
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .flip-card-inner {
+    transition: none;
   }
 }
