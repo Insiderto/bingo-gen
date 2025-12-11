@@ -12,7 +12,8 @@ export function App() {
     phase,
     cells,
     phrases,
-    challenges,
+    cellChallenges,
+    lineChallenges,
     settings,
     winningCellIds,
     hasWon,
@@ -53,12 +54,13 @@ export function App() {
 
   const handleStart = (
     phrases: string[],
-    challenges: string[],
+    cellChallenges: string[],
+    lineChallenges: string[],
     newSettings: GameSettings
   ) => {
     prevWinCountRef.current = 0;
     setShowCelebration(false);
-    startGame(phrases, challenges, newSettings);
+    startGame(phrases, cellChallenges, lineChallenges, newSettings);
   };
 
   const handleContinue = () => {
@@ -90,7 +92,8 @@ export function App() {
           <SetupPanel
             onStart={handleStart}
             initialPhrases={phrases.length > 0 ? phrases.join('\n') : undefined}
-            initialChallenges={challenges.length > 0 ? challenges.join('\n') : undefined}
+            initialCellChallenges={cellChallenges.length > 0 ? cellChallenges.join('\n') : undefined}
+            initialLineChallenges={lineChallenges.length > 0 ? lineChallenges.join('\n') : undefined}
             initialSettings={phrases.length > 0 ? settings : undefined}
           />
         )}

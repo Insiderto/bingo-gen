@@ -11,7 +11,8 @@ interface UseBingoGameResult {
   phase: GamePhase;
   cells: BingoCell[];
   phrases: string[];
-  challenges: string[];
+  cellChallenges: string[];
+  lineChallenges: string[];
   settings: GameSettings;
 
   // Win detection
@@ -25,7 +26,7 @@ interface UseBingoGameResult {
   dismissChallenge: () => void;
 
   // Actions
-  startGame: (phrases: string[], challenges: string[], settings: GameSettings) => void;
+  startGame: (phrases: string[], cellChallenges: string[], lineChallenges: string[], settings: GameSettings) => void;
   markCell: (cellId: number) => boolean;
   resetMarks: () => void;
   generateNewBoard: () => void;
@@ -44,7 +45,8 @@ export function useBingoGame(): UseBingoGameResult {
   const [phase, setPhase] = useState<GamePhase>('setup');
   const [cells, setCells] = useState<BingoCell[]>([]);
   const [phrases, setPhrases] = useState<string[]>([]);
-  const [challenges, setChallenges] = useState<string[]>([]);
+  const [cellChallenges, setCellChallenges] = useState<string[]>([]);
+  const [lineChallenges, setLineChallenges] = useState<string[]>([]);
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
   const [storedWinCount, setStoredWinCount] = useState(0);
 
@@ -55,7 +57,8 @@ export function useBingoGame(): UseBingoGameResult {
       setPhase(stored.phase === 'celebration' ? 'playing' : stored.phase);
       setCells(stored.cells);
       setPhrases(stored.phrases);
-      setChallenges(stored.challenges);
+      setCellChallenges(stored.cellChallenges || []);
+      setLineChallenges(stored.lineChallenges || []);
       setSettings(stored.settings);
       setStoredWinCount(stored.winCount);
     }
@@ -70,7 +73,7 @@ export function useBingoGame(): UseBingoGameResult {
 
   // Challenge system
   const { activeChallenge, checkCellChallenge, triggerLineChallenge, dismissChallenge } =
-    useChallenge(challenges, settings);
+    useChallenge(cellChallenges, lineChallenges, settings);
 
   // Save state to localStorage whenever it changes
   useEffect(() => {
@@ -81,23 +84,25 @@ export function useBingoGame(): UseBingoGameResult {
         phase,
         cells,
         phrases,
-        challenges,
+        cellChallenges,
+        lineChallenges,
         settings,
         winCount: effectiveWinCount,
       });
     }
-  }, [initialized, phase, cells, phrases, challenges, settings, effectiveWinCount]);
+  }, [initialized, phase, cells, phrases, cellChallenges, lineChallenges, settings, effectiveWinCount]);
 
   /**
    * Start a new game with the provided configuration
    */
   const startGame = useCallback(
-    (newPhrases: string[], newChallenges: string[], newSettings: GameSettings) => {
+    (newPhrases: string[], newCellChallenges: string[], newLineChallenges: string[], newSettings: GameSettings) => {
       // Clear stored state when starting new game
       clearGameState();
 
       setPhrases(newPhrases);
-      setChallenges(newChallenges);
+      setCellChallenges(newCellChallenges);
+      setLineChallenges(newLineChallenges);
       setSettings(newSettings);
       setStoredWinCount(0);
 
@@ -184,7 +189,8 @@ export function useBingoGame(): UseBingoGameResult {
     phase,
     cells,
     phrases,
-    challenges,
+    cellChallenges,
+    lineChallenges,
     settings,
     winningLines,
     winningCellIds,

@@ -1,25 +1,28 @@
 import { useState } from 'react';
 import type { GameSettings } from '@/types/bingo';
-import { DEFAULT_PHRASES, DEFAULT_CHALLENGES, DEFAULT_SETTINGS } from '@/types/bingo';
+import { DEFAULT_PHRASES, DEFAULT_CELL_CHALLENGES, DEFAULT_LINE_CHALLENGES, DEFAULT_SETTINGS } from '@/types/bingo';
 import { PhraseEditor } from './PhraseEditor';
-import { ChallengeEditor } from './ChallengeEditor';
+import { CellChallengeEditor, LineChallengeEditor } from './ChallengeEditor';
 import { SettingsPanel } from './SettingsPanel';
 
 interface SetupPanelProps {
-  onStart: (phrases: string[], challenges: string[], settings: GameSettings) => void;
+  onStart: (phrases: string[], cellChallenges: string[], lineChallenges: string[], settings: GameSettings) => void;
   initialPhrases?: string;
-  initialChallenges?: string;
+  initialCellChallenges?: string;
+  initialLineChallenges?: string;
   initialSettings?: GameSettings;
 }
 
 export function SetupPanel({
   onStart,
   initialPhrases = DEFAULT_PHRASES.join('\n'),
-  initialChallenges = DEFAULT_CHALLENGES.join('\n'),
+  initialCellChallenges = DEFAULT_CELL_CHALLENGES.join('\n'),
+  initialLineChallenges = DEFAULT_LINE_CHALLENGES.join('\n'),
   initialSettings = DEFAULT_SETTINGS,
 }: SetupPanelProps) {
   const [phrasesText, setPhrasesText] = useState(initialPhrases);
-  const [challengesText, setChallengesText] = useState(initialChallenges);
+  const [cellChallengesText, setCellChallengesText] = useState(initialCellChallenges);
+  const [lineChallengesText, setLineChallengesText] = useState(initialLineChallenges);
   const [settings, setSettings] = useState<GameSettings>(initialSettings);
 
   const phrases = phrasesText
@@ -27,7 +30,12 @@ export function SetupPanel({
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
 
-  const challenges = challengesText
+  const cellChallenges = cellChallengesText
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  const lineChallenges = lineChallengesText
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
@@ -36,13 +44,14 @@ export function SetupPanel({
 
   const handleStart = () => {
     if (isValid) {
-      onStart(phrases, challenges, settings);
+      onStart(phrases, cellChallenges, lineChallenges, settings);
     }
   };
 
   const handleLoadDefaults = () => {
     setPhrasesText(DEFAULT_PHRASES.join('\n'));
-    setChallengesText(DEFAULT_CHALLENGES.join('\n'));
+    setCellChallengesText(DEFAULT_CELL_CHALLENGES.join('\n'));
+    setLineChallengesText(DEFAULT_LINE_CHALLENGES.join('\n'));
     setSettings(DEFAULT_SETTINGS);
   };
 
@@ -60,10 +69,15 @@ export function SetupPanel({
 
       {/* Setup Form */}
       <div className="arcade-panel space-y-6">
-        {/* Phrases and Challenges side by side */}
+        {/* Phrases */}
+        <PhraseEditor value={phrasesText} onChange={setPhrasesText} />
+
+        <div className="border-t border-[var(--border)]" />
+
+        {/* Challenges side by side */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <PhraseEditor value={phrasesText} onChange={setPhrasesText} />
-          <ChallengeEditor value={challengesText} onChange={setChallengesText} />
+          <CellChallengeEditor value={cellChallengesText} onChange={setCellChallengesText} />
+          <LineChallengeEditor value={lineChallengesText} onChange={setLineChallengesText} />
         </div>
 
         <div className="border-t border-[var(--border)]" />

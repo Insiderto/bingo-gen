@@ -64,7 +64,7 @@ export const DEFAULT_PHRASES = [
   "Проблемы с задержкой",
 ];
 
-export const DEFAULT_CHALLENGES = [
+export const DEFAULT_CELL_CHALLENGES = [
   "Выпить шот!",
   "Сделать 10 отжиманий",
   "Спеть припев любимой песни",
@@ -81,5 +81,19 @@ export const DEFAULT_CHALLENGES = [
   "Скорчить смешную рожицу",
   "Поделиться непопулярным мнением",
 ];
+
+export const DEFAULT_LINE_CHALLENGES = [
+  "БИНГО! Выпить 2 шота!",
+  "БИНГО! Сделать 30 отжиманий!",
+  "БИНГО! Станцевать целый танец!",
+  "БИНГО! Позвонить другу в эфире!",
+  "БИНГО! Съесть что-то острое!",
+  "БИНГО! Сделать 50 приседаний!",
+  "БИНГО! Спеть целую песню!",
+  "БИНГО! Рассказать 3 анекдота подряд!",
+];
+
+// Deprecated - use DEFAULT_CELL_CHALLENGES instead
+export const DEFAULT_CHALLENGES = DEFAULT_CELL_CHALLENGES;
 
 export const FREE_SPACE_INDEX = 12; // Center of 5x5 grid
