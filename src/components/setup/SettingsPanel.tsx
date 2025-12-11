@@ -53,7 +53,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
         <input
           type="range"
           min="0"
-          max="50"
+          max="100"
           value={chancePercent}
           onChange={(e) =>
             onChange({
@@ -64,33 +64,23 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
           className="arcade-slider w-full"
         />
         <p className="font-body text-sm text-[var(--text-muted)]">
-          Вероятность выпадения челленджа при клике на ячейку
+          Вероятность выпадения челленджа при клике на ячейку (0-100%)
         </p>
       </div>
 
-      {/* Line Challenge Toggle */}
+      {/* Line Challenge Info */}
       <div className="flex items-center justify-between">
         <div>
           <label className="font-body text-lg text-[var(--text-primary)]">
             Челлендж за линию
           </label>
           <p className="font-body text-sm text-[var(--text-muted)]">
-            Давать челлендж при сборке бинго
+            Всегда выдаётся при сборке BINGO (100%)
           </p>
         </div>
-        <button
-          onClick={() =>
-            onChange({
-              ...settings,
-              lineChallengeEnabled: !settings.lineChallengeEnabled,
-            })
-          }
-          className={`arcade-button text-xs ${
-            settings.lineChallengeEnabled ? '' : 'secondary'
-          }`}
-        >
-          {settings.lineChallengeEnabled ? 'ВКЛ' : 'ВЫКЛ'}
-        </button>
+        <span className="font-display text-sm text-[var(--accent-green)]">
+          100%
+        </span>
       </div>
     </div>
   );

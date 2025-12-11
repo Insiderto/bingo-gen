@@ -6,7 +6,8 @@ export interface StoredGameState {
   phase: GamePhase;
   cells: BingoCell[];
   phrases: string[];
-  challenges: string[];
+  cellChallenges: string[];
+  lineChallenges: string[];
   settings: GameSettings;
   winCount: number;
 }

@@ -11,30 +11,37 @@ interface UseChallengeResult {
 
 /**
  * Hook to manage the challenge system
- * Handles random challenge triggers on cell marks and guaranteed challenges on bingo lines
+ * Handles random challenge triggers on cell marks (from cellChallenges)
+ * and guaranteed challenges on bingo lines (from lineChallenges with 100% chance)
  */
 export function useChallenge(
-  challenges: string[],
+  cellChallenges: string[],
+  lineChallenges: string[],
   settings: GameSettings
 ): UseChallengeResult {
   const [activeChallenge, setActiveChallenge] = useState<string | null>(null);
 
-  const getRandomChallenge = useCallback((): string | null => {
-    if (challenges.length === 0) return null;
-    return getRandomItem(challenges);
-  }, [challenges]);
+  const getRandomCellChallenge = useCallback((): string | null => {
+    if (cellChallenges.length === 0) return null;
+    return getRandomItem(cellChallenges);
+  }, [cellChallenges]);
+
+  const getRandomLineChallenge = useCallback((): string | null => {
+    if (lineChallenges.length === 0) return null;
+    return getRandomItem(lineChallenges);
+  }, [lineChallenges]);
 
   /**
    * Check if a random challenge should trigger when marking a cell
    * Returns true if a challenge was triggered
    */
   const checkCellChallenge = useCallback((): boolean => {
-    if (challenges.length === 0) return false;
+    if (cellChallenges.length === 0) return false;
 
     const shouldTrigger = Math.random() < settings.cellChallengeChance;
 
     if (shouldTrigger) {
-      const challenge = getRandomChallenge();
+      const challenge = getRandomCellChallenge();
       if (challenge) {
         setActiveChallenge(challenge);
         return true;
@@ -42,19 +49,19 @@ export function useChallenge(
     }
 
     return false;
-  }, [challenges.length, settings.cellChallengeChance, getRandomChallenge]);
+  }, [cellChallenges.length, settings.cellChallengeChance, getRandomCellChallenge]);
 
   /**
-   * Trigger a guaranteed challenge when a bingo line is completed
+   * Trigger a guaranteed challenge when a bingo line is completed (100% chance)
    */
   const triggerLineChallenge = useCallback((): void => {
-    if (!settings.lineChallengeEnabled || challenges.length === 0) return;
+    if (lineChallenges.length === 0) return;
 
-    const challenge = getRandomChallenge();
+    const challenge = getRandomLineChallenge();
     if (challenge) {
       setActiveChallenge(challenge);
     }
-  }, [settings.lineChallengeEnabled, challenges.length, getRandomChallenge]);
+  }, [lineChallenges.length, getRandomLineChallenge]);
 
   /**
    * Dismiss the current challenge
